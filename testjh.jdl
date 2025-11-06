@@ -1,0 +1,105 @@
+application {
+  config {
+    baseName ems,
+    applicationType monolith,
+    authenticationType oauth2,
+    buildTool maven,
+    prodDatabaseType mysql,
+    devDatabaseType h2Disk,
+    cacheProvider redis,
+    enableHibernateCache true,
+    searchEngine elasticsearch,
+    serviceDiscoveryType no,
+    languages [en, vi]
+  }
+  entities *
+}
+
+/**
+ * ==============================
+ * ENTITY DEFINITIONS
+ * ==============================
+ */
+
+entity Department {
+  name String required
+  description String
+}
+
+entity Employee {
+  firstName String required
+  lastName String required
+  email String required unique
+  phoneNumber String
+  hireDate Instant required
+  jobTitle String
+  skills String
+  salary Long
+  active Boolean
+}
+
+entity PerformanceReview {
+  reviewDate Instant required
+  score Integer required min(0) max(100)
+  comments String maxlength(500)
+}
+
+entity TrainingDocument {
+  title String required
+  description String
+  url String required
+  uploadDate Instant required
+}
+
+entity ActivityLog {
+  action String required
+  timestamp Instant required
+  details String
+}
+
+/**
+ * ==============================
+ * RELATIONSHIPS
+ * ==============================
+ */
+
+relationship OneToMany {
+  Department{employees} to Employee{department(name)}
+}
+
+relationship OneToMany {
+  Employee{reviews} to PerformanceReview{employee}
+}
+
+relationship OneToMany {
+  Employee{trainingDocs} to TrainingDocument{uploadedBy}
+}
+
+relationship OneToMany {
+  Employee{activityLogs} to ActivityLog{employee}
+}
+
+/**
+ * ==============================
+ * DTOs & SERVICE LAYER
+ * ==============================
+ */
+
+dto * with mapstruct
+service * with serviceClass
+
+/**
+ * ==============================
+ * PAGINATION
+ * ==============================
+ */
+
+paginate * with pagination
+
+/**
+ * ==============================
+ * SEARCH ENGINE (Elasticsearch)
+ * ==============================
+ */
+
+search Employee with elasticsearch
